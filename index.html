@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>HP Sprocket Select | Impresora Fotográfica Portátil</title>
+    <meta name="description" content="HP Sprocket Select — la impresora fotográfica portátil que te permite imprimir fotos de 2.3 x 3.4 pulgadas al instante desde tu smartphone. Imprimí donde quieras, cuando quieras.">
+    <meta property="og:title" content="HP Sprocket Select | Impresora Fotográfica Portátil">
+    <meta property="og:description" content="HP Sprocket Select — la impresora fotográfica portátil que te permite imprimir fotos al instante desde tu smartphone.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HP Sprocket">
+    <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/0/05/HP_logo_2025.svg" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Archivo:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="zink-exploded.css">
+    <script src="zink-exploded.js" defer></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        /* ========================================
+           CSS RESET & VARIABLES
+           ======================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-black: #000000;
+            --color-white: #ffffff;
+            --color-dark: #1a1a1a;
+            --color-dark-gray: #2a2a2a;
+            --color-medium-gray: #666666;
+            --color-light-gray: #e5e5e5;
+            --color-lighter-gray: #f5f5f5;
+            --color-accent: #0096d6;
+            --color-accent-hover: #007ab8;
+            --color-primary: #0096d6;
+            --color-primary-hover: #007ab8;
+            --color-secondary: #e91e8c;
+            --color-overlay: rgba(0, 0, 0, 0.65);
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+            --nav-height: 60px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: clip;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: #f5f5f5;
+            color: var(--color-dark);
+            line-height: 1.6;
+            overflow-x: clip;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: color var(--transition-fast);
+        }
+
+        button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        ul, ol {
+            list-style: none;
+        }
+
+        /* ========================================
+           MAIN NAVIGATION
+           ======================================== */
+        /* ========================================
+           HEADER - CSS Pure Scroll Animation
+           Uses animation-timeline: scroll()
+           ======================================== */
+        @keyframes droplet-flatten {
+            0% {
+                transform: translateX(-50%) scaleY(1);
+            }
+            100% {
+                transform: translateX(-50%) scaleY(0);
+            }
+        }
+
+        @keyframes logo-move {
+            0% {
+                top: 24px;
+            }
+            100% {
+                top: 13px;
+            }
+        }
+
+        @keyframes logo-scale {
+            0% {
+                width: 56px;
+                height: 56px;
+            }
+            100% {
+                width: 38px;
+                height: 38px;
+            }
+        }
+
+        .main-nav {
+            position: fixed;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 40px;
+            z-index: 9999;
+            background-color: transparent;
+        }
+
+        .main-nav__left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Pill Navigation */
+        .nav-pill {
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 100px;
+            height: 64px;
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        /* Contenedor central del logo con la forma de gota */
+        .nav-pill__logo-wrapper {
+            position: relative;
+            width: 60px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Contenedor SVG que genera la gota suave integrada a la barra */
+        .nav-pill__droplet {
+            position: absolute;
+            top: 63px; /* Se conecta de forma 100% fluida con el borde inferior de nav-pill */
+            left: 50%;
+            transform: translateX(-50%) scaleY(1);
+            transform-origin: top center;
+            width: 180px;
+            height: 50px;
+            pointer-events: none;
+            z-index: -1;
+            /* Scroll-driven animation — CSS puro */
+            animation: droplet-flatten linear both;
+            animation-timeline: scroll();
+            animation-range: 0px 120px;
+        }
+
+        .nav-pill__logo-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 24px;
+            z-index: 11;
+            animation: logo-move linear both;
+            animation-timeline: scroll();
+            animation-range: 0px 120px;
+        }
+
+        .nav-pill__logo-link img {
+            width: 56px;
+            height: 56px;
+            filter: none;
+            animation: logo-scale linear both;
+            animation-timeline: scroll();
+            animation-range: 0px 120px;
+        }
+
+        .nav-pill__indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 4px; /* Will be set by JS */
+            height: 4px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .nav-pill__link {
+            color: #666;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-pill__link:hover {
+            color: #111;
+        }
+
+        .nav-pill__link.active {
+            color: #111;
+            font-weight: 700;
+        }
+
+        .nav-pill__btn {
+            background-color: #1a2520;
+            color: var(--color-white);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 12px 24px;
+            border-radius: 100px;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .nav-pill__btn:hover {
+            background-color: #000;
+            transform: scale(1.02);
+        }
+
+        .nav-pill__btn--buy {
+            background-color: var(--color-primary);
+        }
+
+        .nav-pill__btn--buy:hover {
+            background-color: #007bb5;
+            box-shadow: 0 4px 14px rgba(0, 150, 214, 0.4);
+        }
+
+        /* Right Side Links */
+        .main-nav__right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+        }
+
+        .main-nav__right-link {
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color var(--transition-fast);
+        }
+
+        .main-nav__right-link:hover {
+            color: var(--color-white);
+        }
+
+        .main-nav__hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .main-nav__hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--color-white);
+            transition: all var(--transition-fast);
+        }
+
+        .main-nav.scrolled .main-nav__hamburger span {
+            background: var(--color-black);
+        }
+
+        /* ========================================
+           HERO SECTION
+           ======================================== */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--color-black);
+        }
+
+        .hero__bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 0.8;
+        }
+
+        .hero__overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 10, 26, 0.95) 0%, rgba(13, 27, 42, 0.5) 50%, rgba(27, 40, 56, 0.3) 100%);
+            z-index: 1;
+        }
+
+        .hero__overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 30% 60%, rgba(0,150,214,0.15) 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 40%, rgba(233,30,140,0.08) 0%, transparent 50%);
+        }
+
+        /* ========================================
+           GLOBAL GLOW EFFECTS
+           ======================================== */
+        .section-glow {
+            position: relative;
+        }
+        
+        .section-glow::before {
+            content: '';
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 150, 214, 0.08) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .section-glow--top-right::before {
+            top: -200px;
+            right: -200px;
+        }
+
+        .section-glow--bottom-left::before {
+            bottom: -200px;
+            left: -200px;
+        }
+        
+        .section-glow--center-right::before {
+            top: 20%;
+            right: -300px;
+            width: 1000px;
+            height: 1000px;
+            background: radial-gradient(circle, rgba(0, 150, 214, 0.06) 0%, transparent 60%);
+        }
+
+        /* ========================================
+           DARK FLARE SECTION (Wide Ambient Glow)
+           ======================================== */
+        .dark-flare-bg {
+            background-color: #0b0f16 !important;
+            color: var(--color-white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dark-flare-bg::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150vw;
+            height: 600px;
+            background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0, 150, 214, 0.2) 0%, rgba(0, 100, 200, 0.05) 50%, transparent 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .dark-flare-bg > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dark-flare-bg .section-header__title,
+        .dark-flare-bg .section-header__subtitle {
+            color: var(--color-white);
+        }
+
+        .dark-flare-bg .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: none;
+        }
+
+        .dark-flare-bg .feature-card__icon {
+            background: transparent;
+            width: auto;
+            height: auto;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .dark-flare-bg .feature-card__title {
+            color: var(--color-white);
+        }
+
+        .dark-flare-bg .feature-card__text {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .hero__particles {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .hero__particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: float-particle linear infinite;
+        }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        .hero__content {
+            position: relative;
+            z-index: 2;
+            text-align: left;
+            color: var(--color-white);
+            padding: 0 40px;
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+
+        .hero__text-column {
+            flex: 1;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .hero__image-column {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .hero__printer-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 550px;
+            opacity: 1;
+        }
+
+        .hero__image {
+            position: relative;
+            z-index: 10;
+            max-width: 420px;
+            width: 100%;
+            margin-bottom: 0;
+            filter: drop-shadow(0 20px 60px rgba(0,150,214,0.2)) drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+        }
+
+        /* ========================================
+           HERO PARALLAX (Mouse Interactive)
+           ======================================== */
+        .hero__bg-parallax {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            will-change: transform;
+        }
+
+        .hero__printer-parallax {
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 20px 60px rgba(0, 100, 255, 0.25)) drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+            will-change: transform;
+            transform-style: preserve-3d;
+        }
+
+        .hero__product-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 110%;
+            height: 100%;
+            background: radial-gradient(ellipse, rgba(0, 120, 255, 0.12) 0%, transparent 60%);
+            filter: blur(40px);
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .hero__stage-shadow {
+            width: 65%;
+            height: 25px;
+            margin: -20px auto 0 auto;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 40%, transparent 75%);
+            position: relative;
+            z-index: 1;
+            filter: blur(4px);
+            will-change: transform;
+        }
+
+        .hero__stage-floor {
+            width: 85%;
+            height: 45px;
+            margin: -20px auto 0 auto;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 50%, transparent 80%);
+            position: relative;
+            z-index: 0;
+            filter: blur(12px);
+            will-change: transform;
+        }
+
+        /* Flying Photos Animation */
+        .hero__flying-photos {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            z-index: 5;
+        }
+
+        .hero__flying-photo {
+            position: absolute;
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border: 4px solid white;
+            border-radius: 4px;
+            background: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 20px rgba(0,150,214,0.15);
+            opacity: 0;
+            transform: scale(0.2) translate(0, 0) rotate(0deg);
+            animation: flyOutPhoto 3.5s ease-out infinite;
+        }
+
+        .hero__flying-photo:nth-child(1) {
+            animation-delay: 0s;
+            --fly-x: -280px;
+            --fly-y: -220px;
+            --fly-rot: -25deg;
+        }
+        .hero__flying-photo:nth-child(2) {
+            animation-delay: 0.4s;
+            --fly-x: 200px;
+            --fly-y: -260px;
+            --fly-rot: 18deg;
+        }
+        .hero__flying-photo:nth-child(3) {
+            animation-delay: 0.8s;
+            --fly-x: -320px;
+            --fly-y: 50px;
+            --fly-rot: -35deg;
+        }
+        .hero__flying-photo:nth-child(4) {
+            animation-delay: 1.2s;
+            --fly-x: 300px;
+            --fly-y: -80px;
+            --fly-rot: 30deg;
+        }
+        .hero__flying-photo:nth-child(5) {
+            animation-delay: 1.6s;
+            --fly-x: -100px;
+            --fly-y: -300px;
+            --fly-rot: -12deg;
+        }
+        .hero__flying-photo:nth-child(6) {
+            animation-delay: 2.0s;
+            --fly-x: 260px;
+            --fly-y: 100px;
+            --fly-rot: 22deg;
+        }
+        .hero__flying-photo:nth-child(7) {
+            animation-delay: 2.4s;
+            --fly-x: -220px;
+            --fly-y: -120px;
+            --fly-rot: -40deg;
+        }
+        .hero__flying-photo:nth-child(8) {
+            animation-delay: 2.8s;
+            --fly-x: 150px;
+            --fly-y: -320px;
+            --fly-rot: 15deg;
+        }
+
+        @keyframes flyOutPhoto {
+            0% {
+                opacity: 0;
+                transform: scale(0.15) translate(0, 0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+                transform: scale(0.4) translate(calc(var(--fly-x) * 0.2), calc(var(--fly-y) * 0.2)) rotate(calc(var(--fly-rot) * 0.3));
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.1) translate(var(--fly-x), var(--fly-y)) rotate(var(--fly-rot));
+            }
+            85% {
+                opacity: 0;
+                transform: scale(1.3) translate(calc(var(--fly-x) * 1.4), calc(var(--fly-y) * 1.4)) rotate(calc(var(--fly-rot) * 1.2));
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.3) translate(calc(var(--fly-x) * 1.4), calc(var(--fly-y) * 1.4)) rotate(calc(var(--fly-rot) * 1.2));
+            }
+        }
+
+        .hero__title {
+            font-family: 'Archivo', sans-serif;
+            font-size: clamp(42px, 7vw, 80px);
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 0.95;
+            margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease 0.3s forwards;
+            opacity: 0;
+        }
+
+        .hero__title span {
+            display: inline-block;
+            color: transparent;
+            background-image: linear-gradient(#ffffff, #ffffff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            cursor: default;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero__subtitle {
+            font-size: clamp(16px, 2vw, 20px);
+            font-weight: 300;
+            color: rgba(255,255,255,0.6);
+            max-width: 560px;
+            margin: 0 0 40px 0;
+            line-height: 1.7;
+            animation: fadeInUp 0.8s ease 0.5s forwards;
+            opacity: 0;
+        }
+
+        .hero__ctas {
+            display: flex;
+            justify-content: flex-start;
+            animation: fadeInUp 0.8s ease 0.7s forwards;
+            opacity: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 36px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .btn:hover::before {
+            opacity: 1;
+        }
+
+        .btn--primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent-hover));
+            color: var(--color-white);
+            border: none;
+        }
+
+        .btn--primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,150,214,0.35);
+        }
+
+        .btn--white {
+            background: var(--color-white);
+            color: var(--color-black);
+            border: 2px solid var(--color-white);
+        }
+
+        .btn--white:hover {
+            background: transparent;
+            color: var(--color-white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,255,255,0.15);
+        }
+
+        .btn--outline {
+            background: transparent;
+            color: var(--color-white);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .btn--outline:hover {
+            border-color: var(--color-white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,255,255,0.1);
+        }
+
+        .btn--dark {
+            background: var(--color-black);
+            color: var(--color-white);
+            border: 2px solid var(--color-dark-gray);
+        }
+
+        .btn--dark:hover {
+            background: var(--color-dark-gray);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .hero__scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            animation: fadeInUp 0.8s ease 0.9s forwards;
+            opacity: 0;
+        }
+
+        .hero__scroll-text {
+            color: rgba(255,255,255,0.4);
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .hero__scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+            animation: scroll-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scroll-pulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* ========================================
+           FEATURES HIGHLIGHT SECTION
+           ======================================== */
+        .models {
+            padding: 100px 40px;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header__overline {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+        }
+
+        .section-header__title {
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--color-black);
+            margin-bottom: 16px;
+        }
+
+        .section-header__subtitle {
+            font-size: 16px;
+            color: var(--color-medium-gray);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .models__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .model-card {
+            background: var(--color-white);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .model-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        .model-card__image {
+            width: 100%;
+            height: 240px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .model-card__image--blue {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        }
+
+        .model-card__image--pink {
+            background: linear-gradient(135deg, #fce7f3, #f9a8d4);
+        }
+
+        .model-card__image--teal {
+            background: linear-gradient(135deg, #ccfbf1, #99f6e4);
+        }
+
+        .model-card__image--purple {
+            background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+        }
+
+        .model-card__image-placeholder {
+            font-size: 48px;
+            font-weight: 900;
+            color: rgba(0,0,0,0.06);
+            letter-spacing: -2px;
+        }
+
+        .model-card__badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            padding: 4px 14px;
+            background: var(--color-primary);
+            color: var(--color-white);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-radius: 50px;
+        }
+
+        .model-card__badge--pink {
+            background: var(--color-secondary);
+        }
+
+        .model-card__content {
+            padding: 28px;
+        }
+
+        .model-card__name {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+
+        .model-card__type {
+            font-size: 13px;
+            color: var(--color-medium-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .model-card__price {
+            font-size: 14px;
+            color: var(--color-dark);
+            margin-bottom: 20px;
+        }
+
+        .model-card__price strong {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .model-card__actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .model-card__btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all var(--transition-fast);
+        }
+
+        .model-card__btn--primary {
+            background: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .model-card__btn--primary:hover {
+            background: var(--color-accent-hover);
+        }
+
+        .model-card__btn--outline {
+            background: transparent;
+            color: var(--color-black);
+            border: 1.5px solid var(--color-light-gray);
+        }
+
+        .model-card__btn--outline:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        /* ========================================
+           FULL-WIDTH PROMO BANNER
+           ======================================== */
+        .promo-banner {
+            position: relative;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .promo-banner__bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b2838 50%, #0a2540 100%);
+        }
+
+        .promo-banner__bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 80% 50%, rgba(233,30,140,0.12), transparent 60%);
+        }
+
+        .promo-banner__content {
+            position: relative;
+            z-index: 2;
+            padding: 0 80px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .promo-banner__text-wrap {
+            max-width: 600px;
+            flex: 1 1 300px;
+        }
+
+        .promo-banner__overline {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+        }
+
+        .promo-banner__title {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 800;
+            color: var(--color-white);
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .promo-banner__text {
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+            margin-bottom: 32px;
+        }
+
+        /* ========================================
+           FEATURES GRID SECTION
+           ======================================== */
+        .features {
+            padding: 100px 40px;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .features__grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            padding: 40px;
+            background: var(--color-white);
+            border-radius: 16px;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--transition-normal);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+        }
+
+        .feature-card__icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent-hover));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        .feature-card__title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        .feature-card__text {
+            font-size: 14px;
+            color: var(--color-medium-gray);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .feature-card__link {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap var(--transition-fast);
+        }
+
+        .feature-card__link:hover {
+            gap: 12px;
+        }
+
+        /* ========================================
+           SPECS / SPLIT SECTION
+           ======================================== */
+        .split-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        .split-section__media {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .split-section__media-placeholder {
+            font-size: 80px;
+            font-weight: 900;
+            color: rgba(0,0,0,0.04);
+        }
+
+        .split-section__content {
+            display: flex;
+            align-items: center;
+            padding: 80px;
+            background: var(--color-black);
+        }
+
+        .split-section__inner {
+            max-width: 500px;
+        }
+
+        .split-section__overline {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+        }
+
+        .split-section__title {
+            font-size: clamp(32px, 3.5vw, 48px);
+            font-weight: 800;
+            color: var(--color-white);
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .split-section__text {
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+            margin-bottom: 32px;
+        }
+
+        .split-section__specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 44px;
+        }
+
+        .split-section__spec {
+            padding: 20px 0;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .split-section__spec-value {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--color-white);
+            margin-bottom: 4px;
+        }
+
+        .split-section__spec-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+
+
+        /* ========================================
+           TESTIMONIALS / MARQUEE SECTION
+           ======================================== */
+        .marquee-section {
+            background-color: #f5f5f5;
+            padding: 100px 0 120px 0;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .marquee-container {
+            width: 100%;
+            position: relative;
+            margin-bottom: 60px;
+            height: 380px;
+            display: flex;
+            align-items: center;
+        }
+
+        .marquee-container::before,
+        .marquee-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 15%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .marquee-container::before {
+            left: 0;
+            background: linear-gradient(to right, rgba(245, 245, 245, 1) 0%, rgba(245, 245, 245, 0) 100%);
+        }
+
+        .marquee-container::after {
+            right: 0;
+            background: linear-gradient(to left, rgba(245, 245, 245, 1) 0%, rgba(245, 245, 245, 0) 100%);
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 24px;
+            width: max-content;
+        }
+
+        .marquee-group {
+            display: flex;
+            gap: 24px;
+            flex-shrink: 0;
+            animation: scroll-marquee 40s linear infinite;
+        }
+
+        .marquee-container:hover .marquee-group {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll-marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-100% - 24px)); }
+        }
+
+        .marquee-card {
+            border-radius: 20px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background-color: #f5f5f5;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .marquee-card:hover {
+            transform: scale(1.03) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .marquee-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .marquee-card:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Lightbox Modal CSS */
+        .lightbox-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(15px);
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-modal__content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 85vh;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            overflow: hidden;
+            background-color: #111;
+        }
+
+        .lightbox-modal.active .lightbox-modal__content {
+            transform: scale(1);
+        }
+
+        .lightbox-modal__img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            display: block;
+            border-radius: 24px;
+        }
+
+        .lightbox-modal__close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            z-index: 100001;
+        }
+
+        .lightbox-modal__close:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        .marquee-card--1 { width: 220px; height: 260px; margin-top: 40px; }
+        .marquee-card--2 { width: 280px; height: 320px; margin-top: -20px; }
+        .marquee-card--3 { width: 240px; height: 240px; margin-top: 60px; }
+        .marquee-card--4 { width: 300px; height: 280px; margin-top: 10px; }
+        .marquee-card--5 { width: 260px; height: 340px; margin-top: -30px; }
+
+        .marquee-content {
+            max-width: 800px;
+            padding: 0 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 3;
+            position: relative;
+        }
+
+        .marquee-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background-color: #f0f0f0;
+            color: var(--color-black);
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 24px;
+        }
+
+        .marquee-title {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 800;
+            color: var(--color-black);
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+        }
+
+        .marquee-desc {
+            font-size: 18px;
+            color: var(--color-medium-gray);
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        @media (max-width: 768px) {
+            .marquee-section { padding: 50px 0 60px 0; }
+            .marquee-container { height: 300px; margin-bottom: 30px; }
+            .marquee-card--1 { width: 160px; height: 200px; margin-top: 30px; }
+            .marquee-card--2 { width: 220px; height: 260px; margin-top: -10px; }
+            .marquee-card--3 { width: 180px; height: 180px; margin-top: 40px; }
+            .marquee-card--4 { width: 240px; height: 220px; margin-top: 10px; }
+            .marquee-card--5 { width: 200px; height: 280px; margin-top: -20px; }
+            .marquee-content { padding: 0 20px; }
+        }
+
+        /* ========================================
+           CTA SECTION
+           ======================================== */
+        .inventory-cta {
+            padding: 100px 40px;
+            background: #f5f5f5;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .inventory-cta__grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .inventory-cta__card {
+            padding: 60px 40px;
+            background: var(--color-white);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .inventory-cta__card-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .inventory-cta__card-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .inventory-cta__card-text {
+            font-size: 14px;
+            color: var(--color-medium-gray);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        /* ========================================
+           FOOTER
+           ======================================== */
+        .footer {
+            background: var(--color-black);
+            color: var(--color-white);
+            padding: 80px 40px 0;
+        }
+
+        .footer__top {
+            display: grid;
+            grid-template-columns: 1.5fr repeat(2, 1fr);
+            gap: 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-bottom: 60px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .footer__brand {
+            max-width: 300px;
+        }
+
+        .footer__brand-logo {
+            margin-bottom: 20px;
+        }
+
+        .footer__brand-logo svg {
+            width: 60px;
+            height: 60px;
+        }
+
+        .footer__brand-text {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .footer__social {
+            display: flex;
+            gap: 12px;
+        }
+
+        .footer__social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all var(--transition-fast);
+            color: rgba(255,255,255,0.6);
+        }
+
+        .footer__social-link:hover {
+            background: var(--color-primary);
+            color: var(--color-white);
+            border-color: var(--color-primary);
+        }
+
+        .footer__column-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--color-white);
+        }
+
+        .footer__links {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .footer__link {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            transition: all var(--transition-fast);
+        }
+
+        .footer__link:hover {
+            color: var(--color-primary);
+            padding-left: 4px;
+        }
+
+        .footer__bottom {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer__bottom-text {
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .footer__bottom-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer__bottom-link {
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+            transition: color var(--transition-fast);
+        }
+
+        .footer__bottom-link:hover {
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* ========================================
+           BACK TO TOP
+           ======================================== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            background: var(--color-primary);
+            color: var(--color-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all var(--transition-normal);
+            z-index: 900;
+            box-shadow: 0 4px 15px rgba(0,150,214,0.3);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            background: var(--color-accent-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,150,214,0.4);
+        }
+
+        /* ========================================
+           MOBILE MENU
+           ======================================== */
+        .mobile-dropdown-menu {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 280px;
+            background: var(--color-black);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            z-index: 9999999 !important;
+            pointer-events: auto !important;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .mobile-dropdown-menu.active {
+            display: flex !important;
+        }
+
+        .mobile-dropdown-menu__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .mobile-dropdown-menu__close {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-dropdown-menu__links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mobile-dropdown-menu__link {
+            color: var(--color-white) !important;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: background 0.2s ease;
+            display: block;
+        }
+
+        .mobile-dropdown-menu__link:hover,
+        .mobile-dropdown-menu__link:active {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+
+
+        @media (max-width: 1024px) {
+            .features__grid {
+                grid-template-columns: 1fr;
+            }
+
+            .split-section {
+                grid-template-columns: 1fr;
+            }
+
+            .split-section__content {
+                padding: 60px 40px;
+            }
+
+            .footer__top {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-nav {
+                top: 0;
+                height: 70px;
+                padding: 0 20px;
+                background-color: var(--color-black) !important;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+                justify-content: space-between;
+                display: flex !important;
+                align-items: center;
+            }
+            .mobile-logo {
+                display: flex !important;
+                align-items: center;
+                gap: 10px;
+                text-decoration: none;
+                color: var(--color-white);
+                font-weight: 700;
+                font-size: 20px;
+                letter-spacing: -0.5px;
+            }
+            .mobile-logo img {
+                width: 44px;
+                height: 44px;
+            }
+            .nav-pill, .main-nav__right-link {
+                display: none;
+            }
+            .main-nav__right {
+                flex: none;
+                gap: 12px;
+                align-items: center;
+            }
+            .main-nav__hamburger {
+                display: flex !important;
+                flex-direction: column;
+                gap: 6px;
+                padding: 10px;
+                cursor: pointer;
+                background: rgba(255,255,255,0.1);
+                border: 1px solid rgba(255,255,255,0.2);
+                border-radius: 8px;
+                z-index: 10000;
+                pointer-events: auto !important;
+            }
+            .main-nav__hamburger span {
+                background: var(--color-white) !important;
+                width: 22px;
+                height: 2px;
+                border-radius: 2px;
+                pointer-events: none !important;
+            }
+            .main-nav.scrolled .main-nav__hamburger span {
+                background: var(--color-white) !important;
+            }
+
+            /* Hero Mobile Adjustments */
+            .hero {
+                min-height: 100vh;
+                height: auto;
+                padding-top: 110px;
+                padding-bottom: 60px;
+            }
+            .hero__content {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+                padding: 0 20px;
+            }
+            .hero__text-column {
+                align-items: center;
+            }
+            .hero__title {
+                font-size: clamp(32px, 8vw, 48px);
+                line-height: 1.1;
+                letter-spacing: -1px;
+                margin-bottom: 20px;
+            }
+            .hero__title span {
+                white-space: normal !important;
+                display: block;
+            }
+            .hero__subtitle {
+                margin: 0 auto 30px auto;
+                font-size: 16px;
+                max-width: 100%;
+            }
+            .hero__ctas {
+                justify-content: center;
+                width: 100%;
+            }
+            .hero__printer-parallax {
+                max-width: 280px;
+                margin: 0 auto;
+            }
+            .hero__stage-shadow {
+                width: 80%;
+                height: 18px;
+                margin: -15px auto 0 auto;
+            }
+            .hero__stage-floor {
+                width: 95%;
+                height: 30px;
+                margin: -15px auto 0 auto;
+            }
+
+            /* Sections Mobile Adjustments */
+            .section-header__title {
+                font-size: clamp(28px, 7vw, 36px);
+            }
+            .section-header__subtitle {
+                font-size: 15px;
+            }
+            .models {
+                padding: 60px 20px;
+            }
+            .models__grid {
+                grid-template-columns: 1fr;
+            }
+            .features {
+                padding: 60px 20px;
+            }
+            
+            /* Promo Banner Mobile */
+            .promo-banner {
+                height: auto;
+                padding: 60px 0;
+            }
+            .promo-banner__content {
+                padding: 0 20px;
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+            .promo-banner__text-wrap {
+                max-width: 100%;
+            }
+            
+            /* Split Section Mobile */
+            #sprocket-3d-container {
+                display: flex !important;
+                width: 100%;
+                min-height: 380px;
+            }
+            .split-section__content {
+                padding: 50px 20px;
+                text-align: center;
+            }
+            .split-section__inner {
+                margin: 0 auto;
+            }
+            .split-section__specs {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .split-section__spec-value {
+                justify-content: center;
+                font-size: 32px;
+            }
+
+            /* Marquee / Community Mobile */
+            .marquee-section {
+                padding: 60px 0;
+            }
+            .marquee-container {
+                height: 280px;
+                margin-bottom: 40px;
+            }
+            .marquee-card--1 { width: 160px; height: 200px; margin-top: 30px; }
+            .marquee-card--2 { width: 220px; height: 260px; margin-top: -10px; }
+            .marquee-card--3 { width: 180px; height: 180px; margin-top: 40px; }
+            .marquee-card--4 { width: 240px; height: 220px; margin-top: 10px; }
+            .marquee-card--5 { width: 200px; height: 280px; margin-top: -20px; }
+            .marquee-content { padding: 0 20px; }
+            .marquee-title { font-size: clamp(28px, 7vw, 36px); }
+
+            /* Inventory CTA */
+            .inventory-cta {
+                padding: 60px 20px;
+            }
+            .inventory-cta__grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* FAQ Mobile */
+            .faq-section {
+                padding: 60px 0;
+            }
+            .faq__question {
+                font-size: 1.05rem;
+                padding: 20px 0;
+                gap: 15px;
+            }
+            .faq__answer-inner {
+                font-size: 0.95rem;
+                padding: 0 0 20px 0;
+            }
+
+            /* Footer Mobile */
+            .footer {
+                padding: 60px 20px 0;
+            }
+            .footer__top {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+            .footer__brand {
+                margin: 0 auto;
+            }
+            .footer__social {
+                justify-content: center;
+            }
+            .footer__bottom {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero__title {
+                font-size: clamp(28px, 9vw, 36px);
+            }
+        }
+        /* ========================================
+           FAQ SECTION
+           ======================================== */
+        .faq-section {
+            padding: 100px 0;
+            background-color: #f5f5f5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .faq__container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+
+        .faq__item {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            margin-bottom: 16px;
+        }
+
+        .faq__question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 32px 0;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Archivo', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--color-black);
+            transition: color 0.3s ease;
+            gap: 20px;
+        }
+
+        .faq__question:hover {
+            color: var(--color-primary);
+        }
+
+        .faq__icon {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.2rem;
+            color: var(--color-medium-gray);
+        }
+
+        .faq__item.active .faq__icon {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #ffffff;
+            transform: rotate(45deg);
+        }
+
+        .faq__answer {
+            max-height: 0;
+            opacity: 0;
+            padding: 0 16px;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .faq__answer-inner {
+            padding: 0 0 28px 0;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--color-medium-gray);
+        }
+
+        .faq__item.active .faq__answer {
+            max-height: 400px;
+            opacity: 1;
+            padding: 0 0;
+        }
+
+    </style>
+</head>
+<body>
+
+
+
+    <!-- ========================================
+         MAIN NAVIGATION
+         ======================================== -->
+    <header class="main-nav" id="mainNav">
+        <div class="main-nav__left">
+            <!-- Espacio para balancear flexbox en desktop / Logo en Mobile -->
+            <a href="#hero" class="mobile-logo" aria-label="HP Sprocket Inicio" style="display: none;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/HP_logo_2025.svg" alt="HP Logo">
+            </a>
+        </div>
+
+        <nav class="nav-pill">
+            <div class="nav-pill__indicator" id="navIndicator"></div>
+            <a href="#hero" class="nav-pill__link">Inicio</a>
+            <a href="#features" class="nav-pill__link active">Características</a>
+            <a href="#products" class="nav-pill__link">ZINK</a>
+            
+            <div class="nav-pill__logo-wrapper">
+                <div class="nav-pill__droplet">
+                    <svg width="180" height="50" viewBox="0 0 180 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 0 0 C 45 0, 55 45, 90 45 C 125 45, 135 0, 180 0 Z" fill="rgba(255, 255, 255, 0.98)"/>
+                    </svg>
+                </div>
+                <a href="#hero" class="nav-pill__logo-link" aria-label="HP Sprocket Inicio">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/HP_logo_2025.svg" alt="HP Logo">
+                </a>
+            </div>
+
+            <a href="#community" class="nav-pill__link">Comunidad</a>
+            <a href="#faq" class="nav-pill__link">FAQ</a>
+            <a href="#app" class="nav-pill__link">Descargas</a>
+        </nav>
+
+        <div class="main-nav__right">
+            <a href="https://www.hp.com/us-en/shop/mdp/sprocket-348512--1" target="_blank" class="nav-pill__btn nav-pill__btn--buy">
+                Comprar <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px;"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+            <button class="main-nav__hamburger" id="hamburgerBtn" onclick="toggleMobileMenu(event)" aria-label="Toggle main navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Menú desplegable directo fijo al body para evitar recortes de header -->
+    <div class="mobile-dropdown-menu" id="mobileDropdownMenu">
+        <div class="mobile-dropdown-menu__header">
+            <span style="color: white; font-weight: bold; font-size: 18px;">Menú de Secciones</span>
+            <button class="mobile-dropdown-menu__close" id="mobileDropdownClose">✕</button>
+        </div>
+        <div class="mobile-dropdown-menu__links">
+            <a href="#hero" class="mobile-dropdown-menu__link">Inicio</a>
+            <a href="#features" class="mobile-dropdown-menu__link">Características</a>
+            <a href="#products" class="mobile-dropdown-menu__link">ZINK</a>
+            <a href="#specs" class="mobile-dropdown-menu__link">Especificaciones</a>
+            <a href="#community" class="mobile-dropdown-menu__link">Comunidad</a>
+            <a href="#faq" class="mobile-dropdown-menu__link">FAQ</a>
+            <a href="#app" class="mobile-dropdown-menu__link">Descargas</a>
+            <a href="#support" class="mobile-dropdown-menu__link">Soporte</a>
+        </div>
+    </div>
+
+    <!-- ========================================
+         HERO SECTION
+         ======================================== -->
+    <section class="hero" id="hero" style="background: #050a18; position: relative; overflow: hidden;">
+        <!-- Background Parallax Wrapper (Layer 0, GPU Accelerated) -->
+        <div class="hero__bg-parallax" id="heroBgParallax" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; will-change: transform;">
+            <!-- Interactive blue flares that follow mouse -->
+            <div class="hero__flare hero__flare--1" id="heroFlare1" style="position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(0, 120, 255, 0.25) 0%, rgba(0, 80, 200, 0.08) 40%, transparent 70%); border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; top: 20%; left: 15%;"></div>
+            <div class="hero__flare hero__flare--2" id="heroFlare2" style="position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(0, 100, 255, 0.2) 0%, rgba(0, 60, 180, 0.06) 40%, transparent 70%); border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; bottom: 10%; right: 10%;"></div>
+            <div class="hero__flare hero__flare--3" id="heroFlare3" style="position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(80, 140, 255, 0.15) 0%, transparent 60%); border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: 0; top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+            
+            <!-- Subtle star-like particles -->
+            <div class="hero__particles" id="heroParticles"></div>
+        </div>
+        
+        <div class="hero__content" style="justify-content: center; flex-direction: column; z-index: 2; position: relative;">
+            <div class="hero__text-column" style="align-items: center; text-align: center; max-width: 1400px;">
+                <h1 class="hero__title">
+                    <span style="display: block; white-space: nowrap;">TUS RECUERDOS</span>
+                    <span style="display: block; white-space: nowrap;">HECHOS REALIDAD</span>
+                </h1>
+                <p class="hero__subtitle" style="margin: 0 auto 40px auto; max-width: 800px;">
+                    HP Sprocket Select
+                </p>
+                <div class="hero__ctas" style="justify-content: center;">
+                    <a href="#specs" class="btn btn--primary">DESCUBRÍ</a>
+                </div>
+            </div>
+            <!-- Large product image with premium floor base -->
+            <div style="width: 100%; max-width: 900px; margin: 50px auto 0; position: relative; perspective: 1200px;">
+                <div class="hero__product-glow" id="heroProductGlow"></div>
+                <img src="sprocket-hero-main.png" alt="HP Sprocket Select" class="hero__printer-parallax" id="heroPrinterParallax">
+                
+                <!-- Contact shadow directly beneath the printer -->
+                <div class="hero__stage-shadow" id="heroStageShadow"></div>
+                <!-- Sleek glowing pedestal floor -->
+                <div class="hero__stage-floor" id="heroStageFloor"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SPECS SPLIT SECTION
+         ======================================== -->
+    <section class="split-section" id="specs">
+        <div class="split-section__media">
+            <img src="sprocket-burst.png" alt="HP Sprocket Burst" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        </div>
+        <div class="split-section__content">
+            <div class="split-section__inner">
+                <p class="split-section__overline">Conectividad Simple</p>
+                <h2 class="split-section__title">Conexión total en un solo toque.</h2>
+                <div class="split-section__specs">
+                    <div class="split-section__spec">
+                        <p class="split-section__spec-value" style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>
+                            5.0
+                        </p>
+                        <p class="split-section__spec-label">Conexión sin cables</p>
+                    </div>
+                    <div class="split-section__spec">
+                        <p class="split-section__spec-value">iOS & Android</p>
+                        <p class="split-section__spec-label">Soporte Total</p>
+                    </div>
+                    <div class="split-section__spec">
+                        <p class="split-section__spec-value">1 Toque</p>
+                        <p class="split-section__spec-label">Conexión Rápida</p>
+                    </div>
+                    <div class="split-section__spec">
+                        <p class="split-section__spec-value">Multiusuario</p>
+                        <p class="split-section__spec-label">Uso en Grupo</p>
+                    </div>
+                </div>
+                <a href="#features" class="btn btn--primary">Ver Especificaciones Completas</a>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- ========================================
+         ZINK TECHNOLOGY DEEP DIVE (EXPLODED VIEW)
+         ======================================== -->
+    <section id="products" class="zink-exploded-section">
+        <div class="zink-sticky-container">
+            <div class="zink-columns">
+                <div class="zink-column-left">
+                    <img src="Zink_Logo-02.png" alt="ZINK Logo" class="zink-logo-img">
+                    <h2 class="zink-title">Tecnología ZINK®</h2>
+                    <p class="zink-description">
+                        Descubrí la magia detrás de la impresión sin cartuchos. El papel fotográfico ZINK integra todos los colores necesarios en capas microscópicas que se revelan con pulsos de calor térmico.
+                    </p>
+                    <div class="zink-features-icons" style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%; margin-top: 2rem; gap: 1rem;">
+                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1;">
+                            <img src="Icono Gota.png" alt="Sin Tinta y Resistente al Agua" style="width: 100%; max-width: 130px; height: 120px; object-fit: contain; margin-bottom: 12px;">
+                            <span style="font-size: 0.95rem; font-weight: 600; color: #ffffff; line-height: 1.3;">Waterproof</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1;">
+                            <img src="Icono Papel.png" alt="Capas de Papel ZINK" style="width: 100%; max-width: 130px; height: 120px; object-fit: contain; margin-bottom: 12px;">
+                            <span style="font-size: 0.95rem; font-weight: 600; color: #ffffff; line-height: 1.3;">Cero Tinta</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1;">
+                            <img src="Icono Calor.png" alt="Impresión por Calor" style="width: 100%; max-width: 130px; height: 120px; object-fit: contain; margin-bottom: 12px;">
+                            <span style="font-size: 0.95rem; font-weight: 600; color: #ffffff; line-height: 1.3;">Térmica</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="zink-column-right">
+                    <div class="zink-composition">
+                        <!-- Orden de las capas de abajo hacia arriba: Autoadhesiva, Cian, Magenta, Yellow, Protectora -->
+                        <img src="Capa_Autoadhesiva.png" alt="Capa Autoadhesiva" class="zink-layer zink-layer--autoadhesiva">
+                        <img src="Capa_Cian.png" alt="Capa Cian" class="zink-layer zink-layer--cian">
+                        <img src="Capa _Magenta.png" alt="Capa Magenta" class="zink-layer zink-layer--magenta">
+                        <img src="Capa_Yellow.png" alt="Capa Yellow" class="zink-layer zink-layer--yellow">
+                        <img src="Capa_Protectora.png" alt="Capa Protectora" class="zink-layer zink-layer--protectora">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================================
+         FEATURES GRID
+         ======================================== -->
+    <section class="features dark-flare-bg" id="features">
+        <div class="section-header">
+            <p class="section-header__overline">¿Por Qué Sprocket?</p>
+            <h2 class="section-header__title">Imprimí más que fotos</h2>
+            <p class="section-header__subtitle">
+                La HP Sprocket Select combina portabilidad, calidad y diversión en un dispositivo que cabe en tu bolsillo.
+            </p>
+        </div>
+        <div class="features__grid">
+            <div class="feature-card">
+                <div class="feature-card__icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        <path d="M15 6h.01M12 5h.01"></path>
+                        <path d="M12 9l3 3-3 3V9z"></path>
+                        <path d="M12 15l-3-3 3-3v6z"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-card__title">Impresión por Bluetooth</h3>
+                <p class="feature-card__text">
+                    Conectá tu smartphone por Bluetooth y enviá fotos a imprimir en segundos. Compatible con dispositivos iOS y Android.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-card__icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M10 18l4-4-4-4"></path>
+                        <path d="M14 14H6"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-card__title">Fotos Autoadhesivas</h3>
+                <p class="feature-card__text">
+                    Cada impresión tiene respaldo adhesivo — despegá y pegá tus fotos en notebooks, cuadernos, paredes y donde quieras.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-card__icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2c-5.5 0-10 4.5-10 10s4.5 10 10 10 10-4.5 10-10c0-2-1.5-3.5-3.5-3.5h-1c-1 0-2-.5-2-1.5 0-1 1-1.5 1-2.5 0-2.5-2-4.5-4.5-4.5z"></path>
+                        <circle cx="7.5" cy="10.5" r="1.5"></circle>
+                        <circle cx="10.5" cy="6.5" r="1.5"></circle>
+                        <circle cx="14.5" cy="7.5" r="1.5"></circle>
+                        <circle cx="16.5" cy="11.5" r="1.5"></circle>
+                    </svg>
+                </div>
+                <h3 class="feature-card__title">Filtros y Marcos Personalizados</h3>
+                <p class="feature-card__text">
+                    Usá la app Sprocket para agregar filtros, marcos, stickers, emojis y texto manuscrito a tus fotos antes de imprimir.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-card__icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        <circle cx="12" cy="12" r="1"></circle>
+                    </svg>
+                </div>
+                <h3 class="feature-card__title">Tecnología ZINK®</h3>
+                <p class="feature-card__text">
+                    Sin cartuchos de tinta. La tecnología ZINK Zero Ink® integra cristales de color directamente en el papel para impresiones resistentes a manchas y al agua.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-card__icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
+                        <line x1="22" y1="11" x2="22" y2="13"></line>
+                        <rect x="5" y="10" width="10" height="4" rx="1"></rect>
+                    </svg>
+                </div>
+                <h3 class="feature-card__title">Batería de Larga Duración</h3>
+                <p class="feature-card__text">
+                    La batería recargable incorporada te permite imprimir hasta 40 fotos con una sola carga. Cargá por USB donde estés.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-card__icon">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-card__title">Lista para Redes Sociales</h3>
+                <p class="feature-card__text">
+                    Imprimí directo desde Instagram, Facebook, Google Photos y más. Convertí tus recuerdos digitales en recuerdos tangibles.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SIZE SECTION
+         ======================================== -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600&display=swap');
+
+        .size-section {
+            background-color: #ece9dc;
+            padding-top: 100px;
+            text-align: center;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .size-section__text-group {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            pointer-events: none;
+        }
+        .size-section__title-top {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: 197px;
+            line-height: 1.1; /* Increased to prevent clipping of Ñ */
+            margin: 0;
+            margin-bottom: -0.2em; /* Scales automatically to keep text close */
+            background: linear-gradient(to right, #ece9dc 0%, rgba(37, 129, 196, 0.2) 50%, #ece9dc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+        .size-section__title-bottom {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: 197px;
+            line-height: 0.9;
+            margin: 0;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .size-section__image {
+            position: relative;
+            z-index: 2;
+            width: 92%; /* Slightly smaller width */
+            max-width: 1050px;
+            margin-top: -90px; /* Lower the image so it covers less text */
+            transform: translateX(-2%); /* Shift slightly left to expose the right side */
+            pointer-events: none;
+        }
+
+        @media (max-width: 1200px) {
+            .size-section {
+                padding-top: 8vw;
+            }
+            .size-section__title-top,
+            .size-section__title-bottom {
+                font-size: 13vw;
+            }
+            .size-section__image {
+                margin-top: -8vw;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .size-section {
+                padding-top: 12vw;
+            }
+            .size-section__title-top,
+            .size-section__title-bottom {
+                font-size: 14.5vw;
+            }
+            .size-section__image {
+                margin-top: -10vw; /* Lowered on mobile too */
+                width: 95%;
+                transform: translateX(-3%);
+            }
+        }
+    </style>
+    <section class="size-section">
+        <div class="size-section__text-group">
+            <h2 class="size-section__title-top">EL TAMAÑO</h2>
+            <h2 class="size-section__title-bottom">NO IMPORTA</h2>
+        </div>
+        <img class="size-section__image" src="HP SPROCKET_ARRIBA_4x.png" alt="HP Sprocket">
+    </section>
+
+
+    <!-- ========================================
+         COMMUNITY / MARQUEE SECTION
+         ======================================== -->
+    <section class="marquee-section" id="community" style="background-color: #f5f5f5;">
+        <div class="marquee-container">
+            <div class="marquee-track">
+                <!-- First Group -->
+                <div class="marquee-group">
+                    <div class="marquee-card marquee-card--1"><img src="https://i.pinimg.com/736x/4b/f9/ce/4bf9ce71d93c68f743a940411b114ac5.jpg" alt="Foto impresa en mano Sprocket" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--2"><img src="Carrusel_6.jpg" alt="Sprocket foto instantánea al cielo" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--3"><img src="Carrusel_5.png" alt="Recuerdo impreso en papel ZINK" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--4"><img src="https://i.pinimg.com/736x/b3/d1/74/b3d17465b238966641bd5dcb73c75c21.jpg" alt="Mostrando foto impresa en un paisaje" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--5"><img src="Fotos en Heladera.jpg" alt="Fotos en Heladera" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--1"><img src="Sprocket y Fotos.jpg" alt="Sprocket y Fotos" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--2"><img src="comunidad_argentina.jpg" alt="Comunidad Argentina" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--3"><img src="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=800&q=80" alt="Scrapbooking con fotos Sprocket" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--4"><img src="Fotos en Mesa.jpg" alt="Fotos Sprocket en mesa de madera" referrerpolicy="no-referrer"></div>
+                </div>
+                <!-- Second Group (Duplicate) -->
+                <div class="marquee-group">
+                    <div class="marquee-card marquee-card--1"><img src="https://i.pinimg.com/736x/4b/f9/ce/4bf9ce71d93c68f743a940411b114ac5.jpg" alt="Foto impresa en mano Sprocket" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--2"><img src="Carrusel_6.jpg" alt="Sprocket foto instantánea al cielo" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--3"><img src="Carrusel_5.png" alt="Recuerdo impreso en papel ZINK" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--4"><img src="https://i.pinimg.com/736x/b3/d1/74/b3d17465b238966641bd5dcb73c75c21.jpg" alt="Mostrando foto impresa en un paisaje" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--5"><img src="Fotos en Heladera.jpg" alt="Fotos en Heladera" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--1"><img src="Sprocket y Fotos.jpg" alt="Sprocket y Fotos" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--2"><img src="comunidad_argentina.jpg" alt="Comunidad Argentina" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--3"><img src="https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=800&q=80" alt="Scrapbooking con fotos Sprocket" referrerpolicy="no-referrer"></div>
+                    <div class="marquee-card marquee-card--4"><img src="Fotos en Mesa.jpg" alt="Fotos Sprocket en mesa de madera" referrerpolicy="no-referrer"></div>
+                </div>
+            </div>
+        </div>
+        <div class="marquee-content">
+            <div class="marquee-badge">Comunidad Sprocket</div>
+            <h2 class="marquee-title">Inmortalizá tus recuerdos en nuestro muro</h2>
+            <label for="photoUpload" class="btn btn--dark" style="cursor: pointer; display: inline-flex;">
+                Subí tu foto
+                <input type="file" id="photoUpload" accept="image/*" style="display: none;">
+            </label>
+        </div>
+    </section>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <button class="lightbox-modal__close" id="lightboxClose" aria-label="Cerrar modal">&times;</button>
+        <div class="lightbox-modal__content">
+            <img src="" alt="Foto ampliada" class="lightbox-modal__img" id="lightboxImg">
+        </div>
+    </div>
+
+    <!-- ========================================
+         SUPPORT CTA SECTION
+         ======================================== -->
+    <section class="inventory-cta" id="support">
+        <div class="section-header">
+            <p class="section-header__overline">Empezá Ahora</p>
+            <h2 class="section-header__title">¿Listo para imprimir tus recuerdos?</h2>
+            <p class="section-header__subtitle">
+                Ya sea que necesites ayuda con la configuración o quieras abastecerte de insumos, te tenemos cubierto.
+            </p>
+        </div>
+        <div class="inventory-cta__grid">
+            <div class="inventory-cta__card">
+                <div class="inventory-cta__card-icon" style="color: var(--color-primary);">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <h3 class="inventory-cta__card-title">Pedí Insumos</h3>
+                <p class="inventory-cta__card-text">
+                    Abastecete de Papel Fotográfico HP ZINK® y seguí imprimiendo. Disponible en packs de 20, 50 y 100 hojas.
+                </p>
+                <a href="https://sprocketprinters.com/products/hp-sprocket-2x3-premium-zink-pre-cut-sticker-photo-paper-30-sheets-compatible-with-hp-sprocket-photo-printers" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Comprar Papel</a>
+            </div>
+            <div class="inventory-cta__card">
+                <div class="inventory-cta__card-icon" style="color: var(--color-primary);">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                    </svg>
+                </div>
+                <h3 class="inventory-cta__card-title">Configuración y Soporte</h3>
+                <p class="inventory-cta__card-text">
+                    Accedé a guías paso a paso, consejos de solución de problemas, actualizaciones de firmware y contacto con soporte HP.
+                </p>
+                <a href="https://sprocketprinters.com/pages/support" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Obtener Ayuda</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PROMO BANNER — APP
+         ======================================== -->
+    <section class="promo-banner" id="app">
+        <div class="promo-banner__bg"></div>
+        <div class="promo-banner__content">
+            <div class="promo-banner__text-wrap">
+                <p class="promo-banner__overline">HP Sprocket App</p>
+                <h2 class="promo-banner__title">Tus fotos, a tu manera</h2>
+                <p class="promo-banner__text">
+                    Personalizá tus impresiones con filtros, marcos, stickers y texto usando la app gratuita HP Sprocket. Conectate por Bluetooth e imprimí en segundos — directo desde tu galería, cámara o redes sociales.
+                </p>
+            </div>
+            <div>
+                <a href="https://play.google.com/store/apps/details?id=com.hp.impulse.sprocket&hl=es_419" target="_blank" rel="noopener noreferrer" class="btn btn--primary" style="white-space: nowrap;">Descargar la App</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         FAQ SECTION
+         ======================================== -->
+    <section class="faq-section" id="faq">
+        <div class="section-header">
+            <h2 class="section-header__title" style="color: var(--color-black);">Preguntas Frecuentes</h2>
+        </div>
+
+        <div class="faq__container">
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-1" aria-expanded="false" aria-controls="faq-answer-1">
+                    ¿Qué es la tecnología ZINK y cómo funciona?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-1" role="region" aria-labelledby="faq-btn-1">
+                    <div class="faq__answer-inner">
+                        ZINK significa "Zero Ink" (Cero Tinta), una innovadora tecnología de impresión que no utiliza cartuchos de tinta, cintas ni tóner. El papel fotográfico ZINK contiene cristales microscópicos de color cian, magenta y amarillo integrados en múltiples capas protectoras. Estos cristales son inicialmente incoloros. Al imprimir, el cabezal térmico de la impresora genera pulsos de calor precisos que activan los cristales, revelando imágenes de alta calidad a todo color de forma instantánea.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-2" aria-expanded="false" aria-controls="faq-answer-2">
+                    ¿Qué tamaño tienen las fotos impresas?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-2" role="region" aria-labelledby="faq-btn-2">
+                    <div class="faq__answer-inner">
+                        La impresora HP Sprocket Select utiliza papel fotográfico ZINK de 2.3 x 3.4 pulgadas (aproximadamente 5,8 x 8,7 cm), ofreciendo un formato un 30% más grande que el formato estándar de 2x3" de las Sprocket tradicionales. Toda la superficie es un área imprimible sin bordes, ideal para fotos detalladas, collages y recuerdos con formato apaisado o vertical.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-3" aria-expanded="false" aria-controls="faq-answer-3">
+                    ¿Las fotos son autoadhesivas?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-3" role="region" aria-labelledby="faq-btn-3">
+                    <div class="faq__answer-inner">
+                        ¡Sí! Todas las hojas de papel ZINK cuentan con un reverso adhesivo desprendible. Podés mantenerlas como fotografías tradicionales de alta calidad o retirar la lámina protectora del reverso para convertirlas instantáneamente en pegatinas (stickers). Son ideales para decorar diarios personales, cuadernos, laptops, álbumes de recortes (scrapbooking), espejos y fundas de celular.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-4" aria-expanded="false" aria-controls="faq-answer-4">
+                    ¿Es resistente al agua la impresión?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-4" role="region" aria-labelledby="faq-btn-4">
+                    <div class="faq__answer-inner">
+                        Sí, las impresiones ZINK son altamente duraderas. Cuentan con una capa protectora superior de polímero avanzado que las hace resistentes al agua, a las manchas, a las rasgaduras y a las huellas dactilares. Además, esta capa protege los colores contra la decoloración producida por la exposición a la luz y los rayos UV, asegurando que tus recuerdos perduren intactos con el paso del tiempo.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-5" aria-expanded="false" aria-controls="faq-answer-5">
+                    ¿Cómo se conecta al celular?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-5" role="region" aria-labelledby="faq-btn-5">
+                    <div class="faq__answer-inner">
+                        La impresora se vincula de forma inalámbrica a través de Bluetooth 5.0, ofreciendo una conexión rápida, estable y sin cables. El proceso se realiza completamente desde la aplicación gratuita HP Sprocket (disponible para iOS y Android). Solo necesitás encender la impresora, abrir la aplicación en tu iPhone o dispositivo Android y seleccionarla para sincronizarla en cuestión de segundos.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-6" aria-expanded="false" aria-controls="faq-answer-6">
+                    ¿Puedo imprimir desde redes sociales?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-6" role="region" aria-labelledby="faq-btn-6">
+                    <div class="faq__answer-inner">
+                        ¡Por supuesto! La aplicación oficial HP Sprocket no solo permite imprimir las fotografías almacenadas en el carrete o galería de tu teléfono, sino que también ofrece integración directa con tus redes sociales y servicios en la nube favoritos, como Instagram, Facebook y Google Photos. Podés navegar por tus álbumes online, aplicar filtros o stickers e imprimir directamente.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-7" aria-expanded="false" aria-controls="faq-answer-7">
+                    ¿Cuántas fotos puedo imprimir con una carga?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-7" role="region" aria-labelledby="faq-btn-7">
+                    <div class="faq__answer-inner">
+                        La HP Sprocket Select cuenta con una batería interna recargable de polímero de litio (700 mAh) que ofrece una autonomía aproximada de entre 30 y 35 fotos por cada carga completa. La batería se recarga fácilmente utilizando el cable USB incluido conectado a cualquier cargador estándar o batería externa (powerbank).
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__item">
+                <button class="faq__question" id="faq-btn-8" aria-expanded="false" aria-controls="faq-answer-8">
+                    ¿Dónde puedo comprar papel fotográfico ZINK?
+                    <span class="faq__icon">+</span>
+                </button>
+                <div class="faq__answer" id="faq-answer-8" role="region" aria-labelledby="faq-btn-8">
+                    <div class="faq__answer-inner">
+                        El papel fotográfico HP ZINK (en formato 2.3x3.4" para Sprocket Select o 2x3" estándar) puede adquirirse en la tienda oficial online de HP, en tiendas de electrónica y fotografía autorizadas, y a través de marketplaces líderes como Mercado Libre y Amazon. Viene disponible en prácticos paquetes de 20, 50 y 100 hojas.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         FOOTER
+         ======================================== -->
+    <footer class="footer">
+        <div class="footer__top">
+            <div class="footer__brand">
+                <div class="footer__brand-logo">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/HP_logo_2025.svg" alt="HP Logo" style="width: 60px; height: 60px;">
+                </div>
+                <p class="footer__brand-text">
+                    HP Sprocket es una línea de productos de HP Inc. diseñada para llevar la impresión fotográfica portátil instantánea a todos. Imprimí, despegá, pegá y compartí tus momentos.
+                </p>
+                <div class="footer__social">
+                    <a href="https://www.facebook.com/HPArgentina" target="_blank" rel="noopener noreferrer" class="footer__social-link" aria-label="Facebook">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/hp_argentina" target="_blank" rel="noopener noreferrer" class="footer__social-link" aria-label="Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-instagram" viewBox="0 0 16 16">
+                            <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 8 0m-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/>
+                        </svg>
+                    </a>
+                    <a href="https://x.com/hpargentina" target="_blank" rel="noopener noreferrer" class="footer__social-link" aria-label="X/Twitter">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+                            <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer__column">
+                <h4 class="footer__column-title">Descargas</h4>
+                <ul class="footer__links">
+                    <li><a href="#app" class="footer__link">Descargar App</a></li>
+                    <li><a href="https://sprocketprinters.com/pages/support" target="_blank" rel="noopener noreferrer" class="footer__link">Guía de Configuración</a></li>
+                    <li><a href="https://sprocketprinters.com/pages/support" target="_blank" rel="noopener noreferrer" class="footer__link">Manual de Usuario</a></li>
+                    <li><a href="#faq" class="footer__link">Preguntas Frecuentes</a></li>
+                    <li><a href="#support" class="footer__link">Dónde Comprar</a></li>
+                </ul>
+            </div>
+
+            <div class="footer__column">
+                <h4 class="footer__column-title">Soporte</h4>
+                <ul class="footer__links">
+                    <li><a href="https://sprocketprinters.com/pages/contact-us" target="_blank" rel="noopener noreferrer" class="footer__link">Contactar HP</a></li>
+                    <li><a href="https://sprocketprinters.com/pages/warranty-returns" target="_blank" rel="noopener noreferrer" class="footer__link">Info de Garantía</a></li>
+                    <li><a href="https://sprocketprinters.com/pages/warranty-returns" target="_blank" rel="noopener noreferrer" class="footer__link">Devoluciones y Reembolsos</a></li>
+                    <li><a href="https://sprocketprinters.com/pages/support" target="_blank" rel="noopener noreferrer" class="footer__link">Registro de Producto</a></li>
+                    <li><a href="https://h30467.www3.hp.com/" target="_blank" rel="noopener noreferrer" class="footer__link">Foro de la Comunidad</a></li>
+                    <li><a href="https://www.hp.com/us-en/hp-information/accessibility-aging.html" target="_blank" rel="noopener noreferrer" class="footer__link">Accesibilidad</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer__bottom">
+            <p class="footer__bottom-text">© 2026 HP Inc. Todos los derechos reservados. HP Sprocket y ZINK son marcas registradas. *Los precios pueden variar según el vendedor.</p>
+            <div class="footer__bottom-links">
+                <a href="https://sprocketprinters.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer" class="footer__bottom-link">Política de Privacidad</a>
+                <a href="https://sprocketprinters.com/policies/terms-of-service" target="_blank" rel="noopener noreferrer" class="footer__bottom-link">Términos de Uso</a>
+                <a href="https://sprocketprinters.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer" class="footer__bottom-link">Política de Cookies</a>
+                <a href="https://www.hp.com/us-en/hp-information/accessibility-aging.html" target="_blank" rel="noopener noreferrer" class="footer__bottom-link">Accesibilidad</a>
+                <a href="https://sprocketprinters.com/pages/ccpa-opt-out" target="_blank" rel="noopener noreferrer" class="footer__bottom-link">No Vender Mi Información</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop" aria-label="Volver arriba">↑</button>
+
+    <!-- ========================================
+         JAVASCRIPT
+         ======================================== -->
+    <script>
+        // Sticky Nav
+        const mainNav = document.getElementById('mainNav');
+        const backToTopBtn = document.getElementById('backToTop');
+
+        // Scroll listener solo para back-to-top y clase scrolled (no para la gota — eso es CSS puro)
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY > 50) {
+                mainNav.classList.add('scrolled');
+            } else {
+                mainNav.classList.remove('scrolled');
+            }
+            if (scrollY > 600) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Menú Desplegable Móvil (Directo bajo los tres puntitos)
+        let isMenuToggling = false;
+        function toggleMobileMenu(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (isMenuToggling) return;
+            isMenuToggling = true;
+            setTimeout(() => { isMenuToggling = false; }, 400);
+
+            const menu = document.getElementById('mobileDropdownMenu');
+            if (!menu) return;
+            const isActive = menu.classList.contains('active');
+            if (isActive) {
+                menu.classList.remove('active');
+                menu.style.display = 'none';
+            } else {
+                menu.classList.add('active');
+                menu.style.display = 'flex';
+            }
+        }
+
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mobileDropdownMenu = document.getElementById('mobileDropdownMenu');
+        const mobileDropdownClose = document.getElementById('mobileDropdownClose');
+
+        if (hamburgerBtn) {
+            ['click', 'pointerdown', 'touchstart'].forEach(eventType => {
+                hamburgerBtn.addEventListener(eventType, toggleMobileMenu);
+            });
+        }
+
+        if (mobileDropdownClose) {
+            ['click', 'pointerdown', 'touchstart'].forEach(eventType => {
+                mobileDropdownClose.addEventListener(eventType, (e) => {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    if (mobileDropdownMenu) {
+                        mobileDropdownMenu.classList.remove('active');
+                        mobileDropdownMenu.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        document.querySelectorAll('.mobile-dropdown-menu__link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (mobileDropdownMenu) {
+                    mobileDropdownMenu.classList.remove('active');
+                    mobileDropdownMenu.style.display = 'none';
+                }
+            });
+        });
+
+        // Hero Particles
+        const particlesContainer = document.getElementById('heroParticles');
+        if (particlesContainer) {
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('hero__particle');
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                particle.style.width = (Math.random() * 3 + 1) + 'px';
+                particle.style.height = particle.style.width;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // =================================================================
+        // HERO PARALLAX — cursor-driven depth on blue lights + product image
+        // =================================================================
+        (function initHeroParallax() {
+            const heroSection = document.getElementById('hero');
+            const heroBgParallax = document.getElementById('heroBgParallax');
+            const heroPrinterParallax = document.getElementById('heroPrinterParallax');
+            const heroProductGlow = document.getElementById('heroProductGlow');
+            const flare1 = document.getElementById('heroFlare1');
+            const flare2 = document.getElementById('heroFlare2');
+            const flare3 = document.getElementById('heroFlare3');
+            const heroStageShadow = document.getElementById('heroStageShadow');
+            const heroStageFloor = document.getElementById('heroStageFloor');
+
+            if (!heroSection) return;
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) return;
+
+            let targetX = 0;
+            let targetY = 0;
+            let currentX = 0;
+            let currentY = 0;
+            let scrollYPos = 0;
+
+            const state = {
+                printerX: 0, printerY: 0, printerRotateX: 0, printerRotateY: 0,
+                bgX: 0, bgY: 0,
+                glowX: 0, glowY: 0,
+                flare1X: 0, flare1Y: 0,
+                flare2X: 0, flare2Y: 0,
+                flare3X: 0, flare3Y: 0
+            };
+
+            const EASE = 0.1;
+
+            function lerp(current, target, factor) {
+                return current + (target - current) * factor;
+            }
+
+            function onPointerMove(clientX, clientY) {
+                targetX = (clientX / window.innerWidth) * 2 - 1;
+                targetY = (clientY / window.innerHeight) * 2 - 1;
+            }
+
+            window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+            window.addEventListener('scroll', () => {
+                scrollYPos = window.scrollY;
+            }, { passive: true });
+
+            function renderHeroParallax() {
+                currentX = lerp(currentX, targetX, EASE);
+                currentY = lerp(currentY, targetY, EASE);
+
+                const mx = currentX;
+                const my = currentY;
+
+                // Product image — moves opposite to cursor with subtle 3D tilt
+                state.printerX = lerp(state.printerX, mx * -55, EASE);
+                state.printerY = lerp(state.printerY, my * -40, EASE);
+                state.printerRotateX = lerp(state.printerRotateX, my * 10, EASE);
+                state.printerRotateY = lerp(state.printerRotateY, mx * -10, EASE);
+
+                if (heroPrinterParallax) {
+                    heroPrinterParallax.style.transform =
+                        `translate3d(${state.printerX}px, ${state.printerY}px, 0) rotateX(${state.printerRotateX}deg) rotateY(${state.printerRotateY}deg)`;
+                }
+
+                if (heroStageShadow) {
+                    heroStageShadow.style.transform =
+                        `translate3d(${state.printerX * 0.5}px, ${state.printerY * 0.2}px, 0) scale(${1 + Math.abs(my) * 0.12})`;
+                }
+
+                if (heroStageFloor) {
+                    heroStageFloor.style.transform =
+                        `translate3d(${state.printerX * 0.2}px, ${state.printerY * 0.1}px, 0)`;
+                }
+
+                // Blue background layer — follows cursor (opposite direction from product)
+                state.bgX = lerp(state.bgX, mx * 100, EASE);
+                state.bgY = lerp(state.bgY, my * 75 + scrollYPos * 0.35, EASE);
+
+                if (heroBgParallax) {
+                    heroBgParallax.style.transform = `translate3d(${state.bgX}px, ${state.bgY}px, 0)`;
+                }
+
+                // Product halo glow — same direction as background, slightly stronger
+                state.glowX = lerp(state.glowX, mx * 70, EASE);
+                state.glowY = lerp(state.glowY, my * 50, EASE);
+
+                if (heroProductGlow) {
+                    heroProductGlow.style.transform =
+                        `translate(calc(-50% + ${state.glowX}px), calc(-50% + ${state.glowY}px))`;
+                }
+
+                // Individual blue flares at different speeds for depth
+                state.flare1X = lerp(state.flare1X, mx * 140, EASE);
+                state.flare1Y = lerp(state.flare1Y, my * 100, EASE);
+                state.flare2X = lerp(state.flare2X, mx * -95, EASE);
+                state.flare2Y = lerp(state.flare2Y, my * -75, EASE);
+                state.flare3X = lerp(state.flare3X, mx * 60, EASE);
+                state.flare3Y = lerp(state.flare3Y, my * 45, EASE);
+
+                if (flare1) {
+                    flare1.style.transform = `translate3d(${state.flare1X}px, ${state.flare1Y}px, 0)`;
+                }
+                if (flare2) {
+                    flare2.style.transform = `translate3d(${state.flare2X}px, ${state.flare2Y}px, 0)`;
+                }
+                if (flare3) {
+                    flare3.style.transform =
+                        `translate(calc(-50% + ${state.flare3X}px), calc(-50% + ${state.flare3Y}px))`;
+                }
+
+                requestAnimationFrame(renderHeroParallax);
+            }
+
+            renderHeroParallax();
+        })();
+
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const animateOnScroll = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    animateOnScroll.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.model-card, .feature-card').forEach((el, i) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = `opacity 0.6s ease ${i * 0.1}s, transform 0.6s ease ${i * 0.1}s`;
+            animateOnScroll.observe(el);
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                e.preventDefault();
+                const target = document.querySelector(targetId);
+                if (target) {
+                    const offset = mainNav.offsetHeight + 20;
+                    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Hero Image Animation Removed
+
+
+        // Photo Upload Logic for Marquee
+        const photoUpload = document.getElementById('photoUpload');
+        if (photoUpload) {
+            photoUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const newSrc = event.target.result;
+                        
+                        // Pick a random size style for the new card
+                        const randomStyle = 'marquee-card--' + Math.floor(Math.random() * 5 + 1);
+                        
+                        document.querySelectorAll('.marquee-group').forEach(group => {
+                            const newCard = document.createElement('div');
+                            newCard.className = 'marquee-card ' + randomStyle;
+                            
+                            const newImg = document.createElement('img');
+                            newImg.src = newSrc;
+                            newImg.alt = 'Foto subida por el usuario';
+                            
+                            newCard.appendChild(newImg);
+                            
+                            // Agregamos la nueva tarjeta al principio del grupo
+                            group.prepend(newCard);
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Lightbox Modal Logic (Robust for Touch & Click on Animating Marquee)
+        const marqueeSection = document.querySelector('.marquee-section');
+        const lightboxModal = document.getElementById('lightboxModal');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxClose = document.getElementById('lightboxClose');
+
+        if (marqueeSection && lightboxModal && lightboxImg) {
+            // Manejar tanto click como pointerdown para asegurar respuesta instantánea en pantallas táctiles y animaciones en curso
+            ['click', 'pointerdown'].forEach(eventType => {
+                marqueeSection.addEventListener(eventType, function(e) {
+                    const card = e.target.closest('.marquee-card');
+                    if (card) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const img = card.querySelector('img');
+                        if (img) {
+                            lightboxImg.src = img.src;
+                            lightboxModal.classList.add('active');
+                        }
+                    }
+                });
+            });
+
+            const closeModal = (e) => {
+                if (e) e.stopPropagation();
+                lightboxModal.classList.remove('active');
+            };
+            
+            if (lightboxClose) lightboxClose.addEventListener('click', closeModal);
+            lightboxModal.addEventListener('click', function(e) {
+                if (e.target === lightboxModal) closeModal(e);
+            });
+        }
+
+        // Title Hover Sparkles (Inside Text)
+        const heroTitleSpan = document.querySelector('.hero__title span');
+        let sparkles = [];
+        
+        if (heroTitleSpan) {
+            heroTitleSpan.addEventListener('mousemove', function(e) {
+                if (Math.random() > 0.4) return;
+                const rect = heroTitleSpan.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                sparkles.push({
+                    x: x + (Math.random() * 40 - 20),
+                    y: y + (Math.random() * 40 - 20),
+                    life: 1.0,
+                    hue: 180 + Math.random() * 40
+                });
+            });
+
+            function drawSparkles() {
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    sparkles[i].life -= 0.03;
+                    sparkles[i].y -= 0.5;
+                    if (sparkles[i].life <= 0) {
+                        sparkles.splice(i, 1);
+                    }
+                }
+                
+                if (sparkles.length > 0) {
+                    let bgStr = sparkles.map(s => {
+                        return `radial-gradient(circle at ${s.x}px ${s.y}px, hsla(${s.hue}, 100%, 70%, ${s.life}) 0%, transparent 15px)`;
+                    }).join(', ');
+                    
+                    bgStr += `, linear-gradient(#ffffff, #ffffff)`;
+                    heroTitleSpan.style.backgroundImage = bgStr;
+                } else {
+                    heroTitleSpan.style.backgroundImage = `linear-gradient(#ffffff, #ffffff)`;
+                }
+                
+                requestAnimationFrame(drawSparkles);
+            }
+            drawSparkles();
+        }
+
+
+
+        // ==========================================
+        // Nav Active State Management (Scroll & Click)
+        // ==========================================
+        const navLinks = document.querySelectorAll('.nav-pill__link, .mobile-menu__link');
+        const sections = document.querySelectorAll('section[id]');
+        const navIndicator = document.getElementById('navIndicator');
+
+        function updateNavIndicator() {
+            const activeLink = document.querySelector('.nav-pill__link.active');
+            if (activeLink && navIndicator) {
+                const leftPos = activeLink.offsetLeft + (activeLink.offsetWidth / 2) - 2;
+                navIndicator.style.transform = `translateX(${leftPos}px)`;
+                navIndicator.style.opacity = '1';
+            }
+        }
+
+        // Update on click for immediate feedback
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                navLinks.forEach(l => l.classList.remove('active'));
+                const href = this.getAttribute('href');
+                navLinks.forEach(l => {
+                    if(l.getAttribute('href') === href) l.classList.add('active');
+                });
+                updateNavIndicator();
+            });
+        });
+
+        // Update on scroll via Intersection Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '-30% 0px -30% 0px',
+            threshold: 0
+        };
+
+        const navObserver = new IntersectionObserver((entries) => {
+            let activeChanged = false;
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    let id = entry.target.getAttribute('id');
+                    // Mapear secciones que no están en el nav directamente
+                    if (id === 'specs') id = 'features';
+                    
+                    let foundLink = false;
+                    navLinks.forEach(l => {
+                        if(l.getAttribute('href') === '#' + id) {
+                            foundLink = true;
+                        }
+                    });
+
+                    if (foundLink) {
+                        navLinks.forEach(l => {
+                            l.classList.remove('active');
+                            if(l.getAttribute('href') === '#' + id) {
+                                l.classList.add('active');
+                            }
+                        });
+                        activeChanged = true;
+                    }
+                }
+            });
+            if (activeChanged) {
+                updateNavIndicator();
+            }
+        }, observerOptions);
+
+        sections.forEach(sec => navObserver.observe(sec));
+        window.addEventListener('resize', updateNavIndicator);
+        setTimeout(updateNavIndicator, 500); // Initial call after load
+    </script>
+    <script>
+        // FAQ Accordion Accessible Logic
+        document.addEventListener("DOMContentLoaded", () => {
+            const faqButtons = document.querySelectorAll('.faq__question');
+            
+            faqButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const currentItem = this.closest('.faq__item');
+                    if (!currentItem) return;
+                    
+                    const isCurrentlyActive = currentItem.classList.contains('active');
+                    
+                    // Cierra todos los acordeones abiertos
+                    document.querySelectorAll('.faq__item').forEach(item => {
+                        item.classList.remove('active');
+                        const questionBtn = item.querySelector('.faq__question');
+                        if (questionBtn) {
+                            questionBtn.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                    
+                    // Si el elemento clickeado no estaba activo, lo abrimos
+                    if (!isCurrentlyActive) {
+                        currentItem.classList.add('active');
+                        this.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
